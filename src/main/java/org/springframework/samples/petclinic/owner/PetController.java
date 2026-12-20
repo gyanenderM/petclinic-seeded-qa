@@ -50,6 +50,8 @@ class PetController {
 
 	private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
 
+	private static final int MAX_PETS_PER_OWNER = 5;
+
 	private final OwnerRepository owners;
 
 	private final PetTypeRepository types;
@@ -115,6 +117,11 @@ class PetController {
 		LocalDate currentDate = LocalDate.now();
 		if (pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)) {
 			result.rejectValue("birthDate", "typeMismatch.birthDate");
+		}
+
+		// An owner may register at most 5 pets
+		if (owner.getPets().size() >= MAX_PETS_PER_OWNER) {
+			result.rejectValue("name", "tooMany", "An owner cannot have more than 5 pets");
 		}
 
 		if (result.hasErrors()) {
